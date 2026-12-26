@@ -373,7 +373,7 @@ function vOrders(){
 function vProducts(){
   const rows=S.products.map(p=>{const c=unitCost(p),pr=num(p.price)-c,m=by('materials',p.materialId);
     const sold=S.orders.filter(active).reduce((a,o)=>a+(o.items||[]).filter(i=>i.productId===p.id).reduce((b,i)=>b+num(i.qty),0),0);
-    return `<tr><td><div class="prow">${p.photo?`<img class="thumb" src="${esc(p.photo)}" alt="">`:'<div class="thumb"></div>'}<div><b>${esc(p.name)}</b>${p.listed===false?' <span class="badge">Hidden from shop</span>':''}<br><span class="sub" style="margin:0">${esc(p.sku||'')}${p.category?' · '+esc(p.category):''}</span></div></div></td><td>${esc(m?m.name+' '+(m.color||''):'—')}</td><td class="r">${num(p.grams)} g · ${num(p.hours)} h</td><td class="r">${money(c)}</td><td class="r">${money(num(p.price))}</td><td class="r ${pr<0?'bad':'good'}">${money(pr)} (${num(p.price)?Math.round(pr/num(p.price)*100):0}%)</td><td class="r">${sold}</td><td class="r"><button class="s" data-act="edit-product" data-id="${p.id}">Edit</button></td></tr>`}).join('');
+    return `<tr><td><div class="prow">${pic(p)?`<img class="thumb" src="${esc(pic(p))}" alt="">`:'<div class="thumb"></div>'}<div><b>${esc(p.name)}</b>${p.listed===false?' <span class="badge">Hidden from shop</span>':''}<br><span class="sub" style="margin:0">${esc(p.sku||'')}${p.category?' · '+esc(p.category):''}</span></div></div></td><td>${esc(m?m.name+' '+(m.color||''):'—')}</td><td class="r">${num(p.grams)} g · ${num(p.hours)} h</td><td class="r">${money(c)}</td><td class="r">${money(num(p.price))}</td><td class="r ${pr<0?'bad':'good'}">${money(pr)} (${num(p.price)?Math.round(pr/num(p.price)*100):0}%)</td><td class="r">${sold}</td><td class="r"><button class="s" data-act="edit-product" data-id="${p.id}">Edit</button></td></tr>`}).join('');
   return `<div class="bar"><div><h2>Products</h2><p class="sub" style="margin:0">Things you print. Cost per unit is calculated from filament, print time and extras.</p></div><span class="sp"></span><button class="p" data-act="new-product">+ New product</button></div>
   <div class="card tw"><table><tr><th>Product</th><th>Material</th><th class="r">Per unit</th><th class="r">Cost</th><th class="r">Price</th><th class="r">Profit/unit</th><th class="r">Sold</th><th></th></tr>${rows||'<tr><td colspan="8" class="empty">No products yet. Add a filament in Inventory first, then create products.</td></tr>'}</table></div>`;
 }
@@ -417,6 +417,12 @@ function showPay(no,f,tot){
    <p class="sub" style="text-align:center;margin:0 auto">When we receive your payment, we confirm your order on WhatsApp.</p>`);
   m.classList.add('shopov');
 }
+const svgURI=t=>'data:image/svg+xml;utf8,'+encodeURIComponent(t);
+const ART={
+'demo-p1':svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><ellipse cx="200" cy="262" rx="140" ry="14" fill="#000" opacity=".2"/><g transform="rotate(-12 200 200)"><rect x="150" y="48" width="100" height="168" rx="16" fill="#f3f4f6"/><rect x="158" y="58" width="84" height="146" rx="9" fill="#111827"/><rect x="170" y="74" width="60" height="8" rx="4" fill="#4b5563"/><rect x="170" y="92" width="60" height="40" rx="6" fill="#ec4899" opacity=".8"/><rect x="170" y="140" width="60" height="6" rx="3" fill="#4b5563"/><rect x="170" y="152" width="40" height="6" rx="3" fill="#374151"/></g><polygon points="105,252 305,252 288,218 122,218" fill="#fb923c"/><polygon points="122,218 288,218 276,204 134,204" fill="#fdba74"/><polygon points="156,218 244,218 232,170 168,170" fill="#f97316"/><g stroke="#fff" stroke-opacity=".35" stroke-width="1.2"><line x1="112" y1="240" x2="298" y2="240"/><line x1="108" y1="246" x2="302" y2="246"/><line x1="118" y1="230" x2="292" y2="230"/><line x1="125" y1="224" x2="284" y2="224"/></g></svg>`),
+'demo-p2':svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#06d6a0"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><ellipse cx="200" cy="262" rx="150" ry="14" fill="#000" opacity=".2"/><g stroke-linecap="round" stroke-width="7"><line x1="110" y1="120" x2="96" y2="60" stroke="#ef4444"/><line x1="124" y1="120" x2="130" y2="52" stroke="#facc15"/><line x1="222" y1="130" x2="236" y2="76" stroke="#2563eb"/><line x1="300" y1="150" x2="318" y2="104" stroke="#a855f7"/></g><rect x="80" y="120" width="86" height="132" rx="12" fill="#1f2937"/><rect x="176" y="134" width="90" height="118" rx="12" fill="#374151"/><rect x="276" y="150" width="62" height="102" rx="12" fill="#4b5563"/><rect x="80" y="214" width="258" height="38" rx="12" fill="#111827"/><g stroke="#fff" stroke-opacity=".2"><line x1="90" y1="160" x2="156" y2="160"/><line x1="90" y1="176" x2="156" y2="176"/><line x1="90" y1="192" x2="156" y2="192"/><line x1="186" y1="170" x2="256" y2="170"/><line x1="186" y1="186" x2="256" y2="186"/><line x1="284" y1="180" x2="330" y2="180"/><line x1="284" y1="196" x2="330" y2="196"/></g></svg>`),
+'demo-p3':svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#ffb703"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><ellipse cx="200" cy="258" rx="140" ry="14" fill="#000" opacity=".2"/><polygon points="130,252 270,252 256,226 144,226" fill="#111827"/><rect x="60" y="92" width="280" height="130" rx="18" fill="#ffffff"/><rect x="60" y="92" width="280" height="130" rx="18" fill="none" stroke="#111827" stroke-width="6"/><text x="200" y="176" text-anchor="middle" font-family="Georgia,serif" font-size="52" font-weight="700" fill="#111827">AARAV</text><circle cx="86" cy="118" r="6" fill="#f97316"/><circle cx="314" cy="118" r="6" fill="#f97316"/><g stroke="#111827" stroke-opacity=".12"><line x1="76" y1="200" x2="324" y2="200"/><line x1="76" y1="206" x2="324" y2="206"/></g></svg>`)};
+const pic=p=>p&&(p.photo||ART[p.id]||'');
 const saveCart=
 ()=>{try{localStorage.setItem('ll:cart',JSON.stringify(cart))}catch{}};
 const nextOrderNo=()=>{const mx=S.orders.reduce((a,x)=>{const n=parseInt(String(x.no||'').replace(/\D/g,''));return isFinite(n)?Math.max(a,n):a},0);return cfg().prefix+String(mx+1).padStart(4,'0')};
@@ -442,7 +448,7 @@ function vShop(){
   const cards=list.filter(p=>shopCat==='All'||(p.category||'').trim()===shopCat).map((p,i)=>{
     const k=stockOf(p),inCart=(cart.find(c=>c.pid===p.id)||{}).qty||0,gr=SX[i%SX.length];
     const stock=k.shelf>0?`<span class="sx-stock good">● ${k.shelf} ready to ship</span>`:`<span class="sx-stock" style="color:var(--mute)">● Printed fresh for you</span>`;
-    return `<div class="sx-card" data-s="${esc((p.name+' '+(p.desc||'')+' '+(p.category||'')+' '+(p.sku||'')).toLowerCase())}"><div class="sx-art" style="--g:linear-gradient(145deg,${gr[0]},${gr[1]})">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}">`:CUBE2}${p.id===topId?'<span class="sx-tag hot">★ Bestseller</span>':k.shelf>0?'<span class="sx-tag">In stock</span>':'<span class="sx-tag">Made to order</span>'}</div>
+    return `<div class="sx-card" data-s="${esc((p.name+' '+(p.desc||'')+' '+(p.category||'')+' '+(p.sku||'')).toLowerCase())}"><div class="sx-art" style="--g:linear-gradient(145deg,${gr[0]},${gr[1]})">${pic(p)?`<img src="${esc(pic(p))}" alt="${esc(p.name)}">`:CUBE2}${p.id===topId?'<span class="sx-tag hot">★ Bestseller</span>':k.shelf>0?'<span class="sx-tag">In stock</span>':'<span class="sx-tag">Made to order</span>'}</div>
       <div class="sx-body">${p.category?`<div class="sx-cat">${esc(p.category)}</div>`:''}<h4>${esc(p.name)}</h4>${p.desc?`<p>${esc(p.desc)}</p>`:''}${stock}
       <div class="sx-foot"><span class="sx-price">${money(num(p.price))}</span><button class="p" data-act="add-cart" data-id="${p.id}">${inCart?`＋ Add (${inCart} in cart)`:'Add to cart'}</button></div></div></div>`}).join('');
   return `<div class="sx-nav"><div class="sx-logo"><i></i><span>${esc(g.bizName)}</span></div><span class="sp"></span><input placeholder="Search products…" data-search aria-label="Search products"><button class="p sx-cart cartbtn" data-act="cart-open">Cart<span class="cnt">${cnt}</span></button></div>
@@ -464,7 +470,7 @@ function openCart(){
       cart=[];saveCart();render();
       setTimeout(()=>showPay(no,f,tot),50)},
     onOpen:(ov)=>{ov.classList.add('shopov');
-      const draw=()=>{const L=cartLines();ov.querySelector('#cl').innerHTML=L.map(({c,p})=>`<div class="ci"><div>${p.photo?`<img class="thumb" src="${esc(p.photo)}" alt="">`:'<div class="thumb"></div>'}</div><div><b>${esc(p.name)}</b><br><span class="sub" style="margin:0">${money(num(p.price))} each</span></div><div class="q"><button type="button" data-ci="dec" data-id="${p.id}" aria-label="Fewer">−</button><b>${c.qty}</b><button type="button" data-ci="inc" data-id="${p.id}" aria-label="More">+</button><button type="button" class="d s" data-ci="rm" data-id="${p.id}" aria-label="Remove">✕</button></div></div>`).join('')||'<div class="empty">Cart is empty</div>';ov.querySelector('#ct').textContent=money(cartTotal())};
+      const draw=()=>{const L=cartLines();ov.querySelector('#cl').innerHTML=L.map(({c,p})=>`<div class="ci"><div>${pic(p)?`<img class="thumb" src="${esc(pic(p))}" alt="">`:'<div class="thumb"></div>'}</div><div><b>${esc(p.name)}</b><br><span class="sub" style="margin:0">${money(num(p.price))} each</span></div><div class="q"><button type="button" data-ci="dec" data-id="${p.id}" aria-label="Fewer">−</button><b>${c.qty}</b><button type="button" data-ci="inc" data-id="${p.id}" aria-label="More">+</button><button type="button" class="d s" data-ci="rm" data-id="${p.id}" aria-label="Remove">✕</button></div></div>`).join('')||'<div class="empty">Cart is empty</div>';ov.querySelector('#ct').textContent=money(cartTotal())};
       draw();
       ov.addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;const c=cart.find(x=>x.pid===b.dataset.id);if(!c)return;
         if(b.dataset.ci==='inc')c.qty++;else if(b.dataset.ci==='dec')c.qty=Math.max(1,c.qty-1);else cart=cart.filter(x=>x!==c);
@@ -488,7 +494,7 @@ function vGallery(){
 
   const cards=S.products.map(p=>{const k=stockOf(p),own=S.orders.filter(o=>active(o)&&(o.items||[]).some(i=>i.productId===p.id)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
     const pill=k.toPrint>0?`<span class="pill warn">Print ${k.toPrint} more</span>`:k.shelf>0?`<span class="pill good">In stock</span>`:`<span class="pill" style="color:var(--mute)">Made to order</span>`;
-    return `<div class="pcard"><div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}">`:CUBE}${pill}</div><div class="pb"><div><h4>${esc(p.name)}</h4><div class="skuline">${esc(p.sku||'No code')} · ${money(num(p.price))} · cost ${money(unitCost(p))}</div></div>
+    return `<div class="pcard"><div class="ph">${pic(p)?`<img src="${esc(pic(p))}" alt="${esc(p.name)}">`:CUBE}${pill}</div><div class="pb"><div><h4>${esc(p.name)}</h4><div class="skuline">${esc(p.sku||'No code')} · ${money(num(p.price))} · cost ${money(unitCost(p))}</div></div>
       <div class="stk"><div><b>${k.shelf}</b><span>On shelf</span></div><div><b>${k.res}</b><span>Booked</span></div><div><b>${k.del}</b><span>Delivered</span></div></div>
       <div class="own"><div class="t">Belongs to</div><ul>${own.map(o=>{const c=by('customers',o.customerId),q=(o.items||[]).filter(i=>i.productId===p.id).reduce((a,i)=>a+num(i.qty),0);return `<li><span>${esc(c?c.name:'No customer')} · ${esc(o.no)}</span><span>×${q} <span class="badge st-${esc(o.status)}" style="font-size:10px;padding:1px 7px">${esc(o.status)}</span></span></li>`}).join('')||'<li style="color:var(--mute)">No orders yet</li>'}</ul></div>
       <div class="acts"><button class="s p" data-act="log-prints" data-id="${p.id}">+ Log prints</button><button class="s" data-act="edit-product" data-id="${p.id}">Edit</button></div></div></div>`}).join('');
@@ -549,14 +555,14 @@ function logPrints(p){const k=stockOf(p);modal('Log prints: '+p.name,`<p class="
 function productForm(p={}){
 
   if(!S.materials.length){toast('Add a filament in Inventory first');invTab='filament';location.hash='#inventory';render();return}
-  let photo=p.photo||'';
+  let photo=pic(p)||'';
   modal(p.id?'Edit product':'New product',
    F('Product name','name',p.name,'text','required')+`<div class="row2">${F('SKU / code (optional)','sku',p.sku)}${F('Selling price','price',p.price??'','number','required')}</div>
    ${F('Short description (shown in the shop)','desc',p.desc)}
    <div class="row2">${F('Shop category (Home, Gifts, Toys…)','category',p.category,'text','list="catlist"')}<div class="f"><label>Customer shop</label><label style="text-transform:none;font-size:14px;color:var(--ink);letter-spacing:0"><input type="checkbox" name="listed" style="width:auto" ${p.listed===false?'':'checked'}> Show this product in the shop</label></div></div><datalist id="catlist">${[...new Set(S.products.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
    <div class="f"><label>Filament used</label><select name="materialId">${opts(S.materials,p.materialId,m=>m.name+' '+(m.color||''))}</select></div>
    <div class="row3">${F('Grams per unit','grams',p.grams??'','number','required')}${F('Print hours per unit','hours',p.hours??'','number')}${F('Other cost per unit (box, hardware…)','extra',p.extra??'','number')}</div>
-   <div class="f"><label>Photo</label><div class="phrow"><img id="pprev" alt="" style="${p.photo?'':'display:none'}" src="${esc(p.photo||'')}"><div><input id="pfile" type="file" accept="image/*"><button type="button" class="s" id="prm" style="margin-top:6px">Remove photo</button></div></div></div>
+   <div class="f"><label>Photo</label><div class="phrow"><img id="pprev" alt="" style="${pic(p)?'':'display:none'}" src="${esc(pic(p)||'')}"><div><input id="pfile" type="file" accept="image/*"><button type="button" class="s" id="prm" style="margin-top:6px">Remove photo</button></div></div></div>
    ${F('Units printed so far (optional)','made',p.made??'','number')}
    <p class="sub">Cost per unit = grams × filament cost + print hours × electricity cost + other cost.</p>`,
    {onOpen:(ov)=>{const pv=ov.querySelector('#pprev');ov.querySelector('#pfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{photo=await readPhoto(f);pv.src=photo;pv.style.display=''}catch{toast('Could not read that image')}});ov.querySelector('#prm').onclick=()=>{photo='';pv.style.display='none';ov.querySelector('#pfile').value=''}},
@@ -651,19 +657,26 @@ function reportCSV(){
 
 /* ---------- sample data ---------- */
 async function loadDemo(){
-  const d=(n)=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-  const mats=[['demo-m1','PLA','Matte Black',899,2000,300],['demo-m2','PETG','Orange',1150,1000,200]];
-  for(const [id,name,color,cpk,g,al] of mats)await save('materials',{id,name,color,costPerKg:cpk,stockG:g,alertG:al,demo:true});
-  const pr=[['demo-p1','Phone stand','PS-01',349,45,2.2,10,'demo-m1'],['demo-p2','Desk organiser','DO-02',799,160,7,25,'demo-m1'],['demo-p3','Custom name plate','NP-03',599,70,3.5,15,'demo-m2']];
-  for(const [id,name,sku,price,grams,hours,extra,materialId] of pr)await save('products',{id,name,sku,price,grams,hours,extra,materialId,made:({'demo-p1':14,'demo-p2':11,'demo-p3':17})[id],category:({'demo-p1':'Phone','demo-p2':'Office','demo-p3':'Gifts'})[id],desc:({'demo-p1':'Sturdy foldable stand for any phone or tablet.','demo-p2':'Multi-compartment desk tidy for pens and gadgets.','demo-p3':'Personalised name plate in your choice of colour.'})[id],demo:true});
-  const cu=[['demo-c1','Aarav Sharma','98765 43210'],['demo-c2','Riya Interiors','99887 77665'],['demo-c3','Kabir Gifts','91234 56780']];
-  for(const [id,name,phone] of cu)await save('customers',{id,name,phone,demo:true});
-  const P=id=>pr.find(p=>p[0]===id);
-  const line=(id,q)=>{const p=P(id);const m=mats.find(x=>x[0]===p[7]);return {productId:id,name:p[1],qty:q,price:p[3],cost:p[4]/1000*m[3]+p[5]*(cfg().power)+p[6],grams:p[4],materialId:p[7]}};
-  const od=[[ 'demo-o1','INV-0001',40,'demo-c1','Delivered',[line('demo-p1',10)],0,3490],['demo-o2','INV-0002',25,'demo-c2','Delivered',[line('demo-p2',6),line('demo-p3',4)],200,6192],['demo-o3','INV-0003',12,'demo-c3','Delivered',[line('demo-p3',12)],0,4000],['demo-o4','INV-0004',3,'demo-c1','Printing',[line('demo-p2',3)],0,1000]];
-  for(const [id,no,ago,customerId,status,items,discount,paid] of od)await save('orders',{id,no,date:d(ago),customerId,status,items,discount,paid,notes:'',demo:true});
-  await save('expenses',{id:'demo-e1',date:d(55),category:'Printer / equipment',desc:'3D printer purchase (sample)',amount:24999,demo:true});
-  await save('expenses',{id:'demo-e2',date:d(20),category:'Shipping',desc:'Courier charges (sample)',amount:640,demo:true});
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth();
+  const D=(back,day)=>{const x=new Date(y,mo-back,day);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const L=(id,name,price,cost,grams,mid,qty)=>({productId:id,name,qty,price,cost,grams,materialId:mid});
+  const ph=(q)=>L('demo-p1','Phone stand',400,70,45,'demo-m1',q),dk=(q)=>L('demo-p2','Desk organiser',1000,220,160,'demo-m1',q),np=(q)=>L('demo-p3','Custom name plate',600,100,70,'demo-m2',q);
+  const put=async(c,id,o)=>{await save(c,{id,...o,demo:true})};
+  await put('materials','demo-m1',{name:'PLA',color:'Matte Black',costPerKg:1000,stockG:5000,alertG:300});
+  await put('materials','demo-m2',{name:'PETG',color:'Orange',costPerKg:1000,stockG:1500,alertG:200});
+  await put('products','demo-p1',{name:'Phone stand',sku:'PS-01',price:400,materialId:'demo-m1',grams:45,hours:2,extra:15,made:12,category:'Phone',desc:'Sturdy foldable stand for any phone or tablet.',listed:true});
+  await put('products','demo-p2',{name:'Desk organiser',sku:'DO-02',price:1000,materialId:'demo-m1',grams:160,hours:7,extra:25,made:12,category:'Office',desc:'Multi-compartment desk tidy for pens and gadgets.',listed:true});
+  await put('products','demo-p3',{name:'Custom name plate',sku:'NP-03',price:600,materialId:'demo-m2',grams:70,hours:3,extra:15,made:11,category:'Gifts',desc:'Personalised name plate in your choice of colour.',listed:true});
+  await put('customers','demo-c1',{name:'Aarav Sharma',phone:'98765 43210'});
+  await put('customers','demo-c2',{name:'Riya Interiors',phone:'99887 77665'});
+  await put('customers','demo-c3',{name:'Kabir Gifts',phone:'91234 56780'});
+  const O=[['demo-o1','INV-0001',D(1,5),'demo-c1','Delivered',[ph(10)],4000],['demo-o2','INV-0002',D(1,15),'demo-c2','Delivered',[dk(5)],5000],['demo-o3','INV-0003',D(1,26),'demo-c3','Delivered',[np(5)],3000],
+    ['demo-o4','INV-0004',D(0,1),'demo-c1','Delivered',[dk(4)],4000],['demo-o5','INV-0005',D(0,1),'demo-c3','Delivered',[np(5)],2000],['demo-o6','INV-0006',D(0,1),'demo-c2','Printing',[dk(1)],0]];
+  for(const [id,no,date,customerId,status,items,paid] of O)await put('orders',id,{no,date,customerId,status,items,discount:0,paid,notes:''});
+  await put('expenses','demo-e1',{date:D(1,18),category:'Repairs & spares',desc:'Filament spools and spares (sample)',amount:4700});
+  await put('expenses','demo-e2',{date:D(0,1),category:'Printer / equipment',desc:'3D printer purchase (sample)',amount:13500});
+  await put('expenses','demo-e3',{date:D(0,1),category:'Repairs & spares',desc:'Nozzle and repairs (sample)',amount:1100});
+  await put('expenses','demo-e4',{date:D(0,1),category:'Shipping',desc:'Courier charges (sample)',amount:800});
   toast('Sample data loaded');
 }
 async function clearDemo(){
@@ -708,7 +721,7 @@ async function boot(){
   onRoute();
   let db=null;
   try{if(window.claude&&claude.use)db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch{}
-  if(!db){mode='local';localLoad();render();return}
+  if(!db){mode='local';localLoad();let seeded=false;try{seeded=!!localStorage.getItem('ll:seeded')}catch{}if(!seeded&&!S.orders.length&&!S.products.length){try{localStorage.setItem('ll:seeded','1')}catch{}await loadDemo()}render();return}
   mode='cloud';backend=db;
   const warn=setTimeout(()=>{if(loaded.size<COLLS.length+1)$('#view').innerHTML='<div class="empty">Still trying to reach your data… check your connection.</div>'},10000);
   const done=k=>{loaded.add(k);if(loaded.size>=COLLS.length+1)clearTimeout(warn);render()};
